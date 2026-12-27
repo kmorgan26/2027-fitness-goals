@@ -3,21 +3,21 @@
     "daysCompleted": 0
   },
   "running": {
-    "milesCompleted": 0
+    "milesCompleted": 678.24
   },
   "halfMarathon": {
     "completed": false,
     "dateAchieved": null
   },
   "longestRun": {
-    "miles": 0,
-    "date": null
+    "miles": 6.2,
+    "date": "2026-09-25"
   },
-  "totalRuns": 0,
-  "avgMilesPerRun": 0,
+  "totalRuns": 188,
+  "avgMilesPerRun": 3.61,
   "longestStreak": {
-    "days": 0,
-    "startDate": null,
-    "endDate": null
+    "days": 19,
+    "startDate": "2026-06-01",
+    "endDate": "2026-06-19"
   }
 }
