@@ -45,7 +45,7 @@ def refresh_access_token(client_id: str, client_secret: str, refresh_token: str)
         "grant_type":    "refresh_token",
     }, timeout=30)
     if not resp.ok:
-    print(f"Strava error {resp.status_code}: {resp.text}")
+        print(f"Strava error {resp.status_code}: {resp.text}")
     resp.raise_for_status()
 
     return resp.json()["access_token"]
