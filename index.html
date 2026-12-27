@@ -5,24 +5,115 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2027 Fitness Goals</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <style>
-    .goal-card { transition: transform .2s ease; }
-    .goal-card:hover { transform: translateY(-4px); }
-    .stat-card { transition: transform .2s ease; background-color: var(--bs-secondary-bg) !important; }
-    .stat-card:hover { transform: translateY(-4px); }
-    .squat-num { font-size: 3.5rem; font-weight: 700; line-height: 1.1; }
-    .section-label { font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+    body {
+      background: radial-gradient(circle at 50% 0%, rgba(25, 135, 84, 0.10) 0%, rgba(13, 17, 23, 0) 45%),
+                  var(--bs-body-bg);
+      min-height: 100vh;
+    }
+
+    .bento-card {
+      background-color: var(--bs-tertiary-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top-width: 4px;
+      border-radius: 1rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.35) !important;
+    }
+
+    .stat-tile {
+      background-color: var(--bs-tertiary-bg);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 0.85rem;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .icon-badge {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .kpi-hero {
+      font-size: clamp(2.5rem, 5vw, 3.75rem);
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-mid {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-stat {
+      font-size: 2.1rem;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-divider {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .hm-glow {
+      box-shadow: 0 0 0 1px rgba(25, 135, 84, 0.4), 0 0 24px rgba(25, 135, 84, 0.15);
+    }
   </style>
 </head>
 <body>
-<div class="container py-5">
-  <h1 class="text-center fw-bold mb-1">2027 Fitness Goals</h1>
-  <p class="text-center text-secondary mb-5" id="date-line"></p>
-  <div id="cards">
-    <div class="text-center py-5">
-      <div class="spinner-border" role="status"><span class="visually-hidden">Loading…</span></div>
+<div class="container py-4 py-md-5" style="max-width: 1140px;">
+
+  <!-- Hero Header -->
+  <header class="text-center mb-4 mb-md-5">
+    <span class="badge rounded-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 mb-3 fw-semibold">
+      <i class="bi bi-activity me-1"></i> Strava Auto-Sync &bull; <span id="year-pill">2027</span>
+    </span>
+    <h1 class="display-5 fw-bold mb-2">2027 Fitness Goals</h1>
+    <p class="text-secondary mb-3" id="date-line"></p>
+    <div class="mx-auto" style="max-width: 420px;">
+      <div class="progress bg-secondary bg-opacity-25" style="height: 6px;" role="progressbar" aria-label="Year progress">
+        <div id="year-progress" class="progress-bar bg-secondary" style="width: 0%;"></div>
+      </div>
+      <div class="d-flex justify-content-between text-secondary mt-1" style="font-size: 0.7rem;">
+        <span>Jan 1</span>
+        <span id="year-pct-label">0% of year elapsed</span>
+        <span>Dec 31</span>
+      </div>
     </div>
-  </div>
+  </header>
+
+  <main id="cards">
+    <div class="text-center py-5">
+      <div class="spinner-border text-success" role="status"><span class="visually-hidden">Loading…</span></div>
+    </div>
+  </main>
+
+  <footer class="text-center text-secondary small mt-5 pt-3 border-top border-secondary border-opacity-10">
+    Powered by Garmin Connect &rarr; Strava &rarr; GitHub Actions &amp; Pages
+  </footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -35,244 +126,15 @@
 
   function fmtDate(iso) {
     return new Date(iso + 'T00:00:00').toLocaleDateString('en-US',
-      { year: 'numeric', month: 'long', day: 'numeric' });
+      { year: 'numeric', month: 'short', day: 'numeric' });
   }
 
   (async () => {
     let data;
     try {
-      const r = await fetch('./data.json');
+      const r = await fetch('./data.json', { cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       data = await r.json();
     } catch (e) {
       document.getElementById('cards').innerHTML =
-        `<div class="alert alert-danger">Could not load data.json — ${e.message}</div>`;
-      return;
-    }
-
-    const now  = new Date();
-    const doy  = dayOfYear(now);
-    const days = isLeapYear(now.getFullYear()) ? 366 : 365;
-
-    document.getElementById('date-line').textContent =
-      now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) +
-      ` \u2014 Day ${doy} of ${days}`;
-
-    /* ── Card 1: Squats ── */
-    const squatDays = data.squats?.daysCompleted ?? 0;
-    const squatPct  = Math.min(+(squatDays / 365 * 100).toFixed(1), 100);
-
-    /* ── Card 2: Running ── */
-    const miles     = +(data.running?.milesCompleted ?? 0);
-    const target    = +(1000 / 365 * doy).toFixed(2);
-    const runPct    = Math.min(+(miles  / 1000 * 100).toFixed(2), 100);
-    const markerPct = Math.min(+(target / 1000 * 100).toFixed(2), 100);
-    const delta     = +(miles - target).toFixed(1);
-    const badgeCls  = delta >= 0 ? 'bg-success' : 'bg-danger';
-    const badgeTxt  = delta >= 0 ? `+${delta} mi ahead` : `${delta} mi behind`;
-
-    /* ── Card 3: Half-Marathon ── */
-    const hm     = data.halfMarathon ?? {};
-    const hmDone = !!hm.completed;
-    const hmDate = hm.dateAchieved ? fmtDate(hm.dateAchieved) : null;
-
-    /* ── Card 4: Longest Run ── */
-    const lr      = data.longestRun ?? {};
-    const lrMiles = +(lr.miles ?? 0);
-    const lrDate  = lr.date ? fmtDate(lr.date) : null;
-    const lrPct   = Math.min(+(lrMiles / 13.1 * 100).toFixed(1), 100);
-
-    /* ── Card 5: Total Runs ── */
-    const totalRuns  = data.totalRuns ?? 0;
-    const weeksGone  = +(doy / 7).toFixed(1);
-    const runsPerWk  = weeksGone > 0 ? +(totalRuns / weeksGone).toFixed(1) : 0;
-
-    /* ── Card 6: Avg Miles Per Run ── */
-    const avgMiles = +(data.avgMilesPerRun ?? 0);
-
-    /* ── Card 7: Longest Streak ── */
-    const ls         = data.longestStreak ?? {};
-    const lsDays     = ls.days ?? 0;
-    const lsStart    = ls.startDate ? fmtDate(ls.startDate) : null;
-    const lsEnd      = ls.endDate   ? fmtDate(ls.endDate)   : null;
-
-    document.getElementById('cards').innerHTML = `
-
-      <!-- ════ Goals section ════ -->
-      <p class="section-label text-primary mb-2">🎯 Goals</p>
-      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-
-        <!-- ── Card 1: Squats ── -->
-        <div class="col">
-          <div class="card h-100 goal-card border-secondary shadow">
-            <div class="card-body d-flex flex-column">
-              <h5 class="card-title mb-1">🏋️ Daily 100 Body-Weight Squats</h5>
-              <p class="text-secondary small mb-0">Hit 100 squats every day of 2027</p>
-              <div class="text-center my-auto py-4">
-                <div>
-                  <span class="squat-num text-primary">${squatDays}</span>
-                  <span class="fs-3 text-secondary"> / 365</span>
-                </div>
-                <div class="text-secondary small mt-1">days completed</div>
-              </div>
-              <div class="progress mt-2" style="height:8px" role="progressbar"
-                   aria-valuenow="${squatDays}" aria-valuemin="0" aria-valuemax="365">
-                <div class="progress-bar bg-primary" style="width:${squatPct}%"></div>
-              </div>
-              <div class="text-center text-secondary small mt-2">${squatPct}% complete</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ── Card 2: Running Miles ── -->
-        <div class="col">
-          <div class="card h-100 goal-card border-secondary shadow">
-            <div class="card-body d-flex flex-column">
-              <h5 class="card-title mb-1">🏃 1,000 Running Miles</h5>
-              <p class="text-secondary small mb-0">Run 1,000 miles across 2027</p>
-              <div class="d-flex justify-content-between align-items-center mt-auto mb-2 pt-3 flex-wrap gap-2">
-                <div>
-                  <span class="fs-3 fw-bold text-success">${miles.toFixed(1)}</span>
-                  <span class="text-secondary ms-1">/ 1,000 mi</span>
-                </div>
-                <span class="badge ${badgeCls} fs-6 px-3 py-2">${badgeTxt}</span>
-              </div>
-              <!--
-                Marker sits as a sibling of .progress (not inside it) so Bootstrap's
-                overflow:hidden on .progress does not clip it.
-                padding-top reserves space for the label above the bar.
-              -->
-              <div class="position-relative" style="padding-top:1.6rem">
-                <div class="position-absolute text-nowrap"
-                     style="left:${markerPct}%;top:0;transform:translateX(-50%);font-size:.7rem;color:rgba(255,255,255,.7)">
-                  ▼ ${target} mi
-                </div>
-                <div class="progress" style="height:22px" role="progressbar"
-                     aria-valuenow="${miles}" aria-valuemin="0" aria-valuemax="1000">
-                  <div class="progress-bar bg-success" style="width:${runPct}%"></div>
-                </div>
-                <div class="position-absolute"
-                     style="left:${markerPct}%;top:1.6rem;height:22px;width:3px;background:rgba(255,255,255,.8);transform:translateX(-50%);border-radius:2px;pointer-events:none"></div>
-              </div>
-              <div class="text-center text-secondary small mt-2">${runPct}% of annual goal &bull; on-pace target: ${target} mi</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ── Card 3: Half-Marathon ── -->
-        <div class="col">
-          <div class="card h-100 goal-card border-secondary shadow">
-            <div class="card-body d-flex flex-column">
-              <h5 class="card-title mb-1">🏅 Half-Marathon (13.1+ mi)</h5>
-              <p class="text-secondary small mb-0">Complete at least one half-marathon distance run in 2027</p>
-              <div class="text-center my-auto py-4">
-                <span class="badge ${hmDone ? 'bg-success' : 'bg-secondary'} px-4 py-3" style="font-size:1.1rem">
-                  ${hmDone ? '✓&nbsp; Completed' : '✗&nbsp; Not Completed'}
-                </span>
-                ${hmDate
-                  ? `<p class="mt-3 mb-0 small text-secondary">Achieved on <strong class="text-light">${hmDate}</strong></p>`
-                  : ''}
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div><!-- /goals row -->
-
-      <!-- ════ Stats section ════ -->
-      <hr class="border-secondary opacity-25 mt-5 mb-4">
-      <p class="section-label text-secondary mb-1">📈 Running Stats</p>
-      <p class="text-secondary small mb-3">Year-to-date metrics — not tracked as goals</p>
-      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
-
-        <!-- ── Card 4: Longest Run ── -->
-        <div class="col">
-          <div class="card h-100 stat-card border-0 shadow-sm">
-            <div class="card-body d-flex flex-column">
-              <h5 class="card-title mb-1">📏 Longest Single Run</h5>
-              <p class="text-secondary small mb-0">Longest distance in a single run</p>
-              <div class="text-center my-auto py-4">
-                <div>
-                  <span class="squat-num text-warning">${lrMiles.toFixed(2)}</span>
-                  <span class="fs-4 text-secondary"> mi</span>
-                </div>
-                ${lrDate
-                  ? `<p class="mt-2 mb-0 small text-secondary">Set on <strong class="text-light">${lrDate}</strong></p>`
-                  : '<p class="mt-2 mb-0 small text-secondary">No runs logged yet</p>'}
-              </div>
-              <div class="progress mt-2" style="height:6px" role="progressbar"
-                   aria-valuenow="${lrMiles}" aria-valuemin="0" aria-valuemax="13.1">
-                <div class="progress-bar bg-warning" style="width:${lrPct}%"></div>
-              </div>
-              <div class="text-center text-secondary small mt-2">${lrPct}% of half-marathon distance</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ── Card 5: Total Runs ── -->
-        <div class="col">
-          <div class="card h-100 stat-card border-0 shadow-sm">
-            <div class="card-body d-flex flex-column">
-              <h5 class="card-title mb-1">🔢 Total Runs</h5>
-              <p class="text-secondary small mb-0">Runs completed in 2027</p>
-              <div class="text-center my-auto py-4">
-                <div>
-                  <span class="squat-num text-info">${totalRuns}</span>
-                </div>
-                <div class="text-secondary small mt-1">runs logged</div>
-              </div>
-              <div class="text-center text-secondary small mt-2">
-                ${weeksGone > 0
-                  ? `${runsPerWk} run${runsPerWk !== 1 ? 's' : ''} / week pace`
-                  : 'No weeks elapsed yet'}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ── Card 6: Avg Miles Per Run ── -->
-        <div class="col">
-          <div class="card h-100 stat-card border-0 shadow-sm">
-            <div class="card-body d-flex flex-column">
-              <h5 class="card-title mb-1">📊 Avg Miles Per Run</h5>
-              <p class="text-secondary small mb-0">Average distance across all runs</p>
-              <div class="text-center my-auto py-4">
-                <div>
-                  <span class="squat-num text-danger">${avgMiles.toFixed(2)}</span>
-                  <span class="fs-4 text-secondary"> mi</span>
-                </div>
-                <div class="text-secondary small mt-1">per run</div>
-              </div>
-              <div class="text-center text-secondary small mt-2">
-                ${totalRuns > 0
-                  ? `Based on ${totalRuns} run${totalRuns !== 1 ? 's' : ''}`
-                  : 'No runs logged yet'}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ── Card 7: Longest Streak ── -->
-        <div class="col">
-          <div class="card h-100 stat-card border-0 shadow-sm">
-            <div class="card-body d-flex flex-column">
-              <h5 class="card-title mb-1">🔥 Longest Running Streak</h5>
-              <p class="text-secondary small mb-0">Most consecutive days with a run</p>
-              <div class="text-center my-auto py-4">
-                <div>
-                  <span class="squat-num text-primary">${lsDays}</span>
-                  <span class="fs-4 text-secondary"> day${lsDays !== 1 ? 's' : ''}</span>
-                </div>
-                ${lsStart && lsEnd
-                  ? `<p class="mt-2 mb-0 small text-secondary"><strong class="text-light">${lsStart}</strong> – <strong class="text-light">${lsEnd}</strong></p>`
-                  : '<p class="mt-2 mb-0 small text-secondary">No streak yet</p>'}
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div><!-- /stats row -->`;
-  })();
-</script>
-</body>
-</html>
+        `<div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>
