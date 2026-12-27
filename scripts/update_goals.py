@@ -75,10 +75,34 @@ def fetch_all_activities(access_token: str) -> list:
     return activities
 
 
+def _calc_longest_streak(run_dates: set) -> tuple:
+    """Return (days, start_iso, end_iso) for the longest consecutive run streak."""
+    if not run_dates:
+        return 0, None, None
+    from datetime import date as _date
+    sorted_dates = sorted(_date.fromisoformat(d) for d in run_dates)
+    best_len, best_start, best_end = 1, sorted_dates[0], sorted_dates[0]
+    cur_len, cur_start = 1, sorted_dates[0]
+    for i in range(1, len(sorted_dates)):
+        if (sorted_dates[i] - sorted_dates[i - 1]).days == 1:
+            cur_len += 1
+            if cur_len > best_len:
+                best_len = cur_len
+                best_start = cur_start
+                best_end = sorted_dates[i]
+        else:
+            cur_len, cur_start = 1, sorted_dates[i]
+    return best_len, best_start.isoformat(), best_end.isoformat()
+
+
 def process_activities(activities: list) -> dict:
-    total_miles = 0.0
-    hm_date     = None   # earliest date a run >= 13.1 mi was recorded
-    squat_days  = set()  # unique YYYY-MM-DD dates with 'squat' in title
+    total_miles      = 0.0
+    run_count        = 0
+    longest_run_mi   = 0.0
+    longest_run_date = None
+    run_dates        = set()   # unique YYYY-MM-DD dates that have a Run
+    hm_date          = None    # earliest date a run >= 13.1 mi was recorded
+    squat_days       = set()   # unique YYYY-MM-DD dates with 'squat' in title
 
     for a in activities:
         # sport_type is the newer field; fall back to type for older activities
@@ -90,6 +114,11 @@ def process_activities(activities: list) -> dict:
         if activity_type == "Run":
             miles = a.get("distance", 0) / METERS_PER_MILE
             total_miles += miles
+            run_count   += 1
+            run_dates.add(date_str)
+            if miles > longest_run_mi:
+                longest_run_mi   = miles
+                longest_run_date = date_str
             if miles >= HALF_MARATHON_MI:
                 # keep the earliest qualifying date
                 if hm_date is None or date_str < hm_date:
@@ -97,6 +126,9 @@ def process_activities(activities: list) -> dict:
 
         if "squat" in name.lower():
             squat_days.add(date_str)
+
+    avg_miles = round(total_miles / run_count, 2) if run_count else 0.0
+    streak_days, streak_start, streak_end = _calc_longest_streak(run_dates)
 
     return {
         "squats": {
@@ -108,6 +140,17 @@ def process_activities(activities: list) -> dict:
         "halfMarathon": {
             "completed":    hm_date is not None,
             "dateAchieved": hm_date,
+        },
+        "longestRun": {
+            "miles": round(longest_run_mi, 2),
+            "date":  longest_run_date,
+        },
+        "totalRuns":     run_count,
+        "avgMilesPerRun": avg_miles,
+        "longestStreak": {
+            "days":      streak_days,
+            "startDate": streak_start,
+            "endDate":   streak_end,
         },
     }
 
@@ -126,10 +169,14 @@ def main() -> None:
 
     data = process_activities(activities)
 
-    print(f"  Running total : {data['running']['milesCompleted']} mi")
-    print(f"  Squat days    : {data['squats']['daysCompleted']}")
+    print(f"  Running total   : {data['running']['milesCompleted']} mi")
+    print(f"  Total runs      : {data['totalRuns']}")
+    print(f"  Avg per run     : {data['avgMilesPerRun']} mi")
+    print(f"  Longest run     : {data['longestRun']['miles']} mi on {data['longestRun']['date']}")
+    print(f"  Longest streak  : {data['longestStreak']['days']} day(s)")
+    print(f"  Squat days      : {data['squats']['daysCompleted']}")
     hm = data["halfMarathon"]
-    print(f"  Half-marathon : {'completed ' + hm['dateAchieved'] if hm['completed'] else 'not yet completed'}")
+    print(f"  Half-marathon   : {'completed ' + hm['dateAchieved'] if hm['completed'] else 'not yet completed'}")
 
     with open(DATA_JSON, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=2)

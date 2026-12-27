@@ -79,6 +79,20 @@
     const lrDate  = lr.date ? fmtDate(lr.date) : null;
     const lrPct   = Math.min(+(lrMiles / 13.1 * 100).toFixed(1), 100);
 
+    /* ── Card 5: Total Runs ── */
+    const totalRuns  = data.totalRuns ?? 0;
+    const weeksGone  = +(doy / 7).toFixed(1);
+    const runsPerWk  = weeksGone > 0 ? +(totalRuns / weeksGone).toFixed(1) : 0;
+
+    /* ── Card 6: Avg Miles Per Run ── */
+    const avgMiles = +(data.avgMilesPerRun ?? 0);
+
+    /* ── Card 7: Longest Streak ── */
+    const ls         = data.longestStreak ?? {};
+    const lsDays     = ls.days ?? 0;
+    const lsStart    = ls.startDate ? fmtDate(ls.startDate) : null;
+    const lsEnd      = ls.endDate   ? fmtDate(ls.endDate)   : null;
+
     document.getElementById('cards').innerHTML = `
 
       <!-- ── Card 1: Squats ── -->
@@ -176,6 +190,68 @@
               <div class="progress-bar bg-warning" style="width:${lrPct}%"></div>
             </div>
             <div class="text-center text-secondary small mt-2">${lrPct}% of half-marathon distance</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Card 5: Total Runs ── -->
+      <div class="col">
+        <div class="card h-100 goal-card border-secondary shadow">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title mb-1">🔢 Total Runs</h5>
+            <p class="text-secondary small mb-0">Number of runs completed in 2027</p>
+            <div class="text-center my-auto py-4">
+              <div>
+                <span class="squat-num text-info">${totalRuns}</span>
+              </div>
+              <div class="text-secondary small mt-1">runs logged</div>
+            </div>
+            <div class="text-center text-secondary small mt-2">
+              ${weeksGone > 0
+                ? `${runsPerWk} run${runsPerWk !== 1 ? 's' : ''} / week pace &bull; ${weeksGone} weeks elapsed`
+                : 'No weeks elapsed yet'}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Card 6: Avg Miles Per Run ── -->
+      <div class="col">
+        <div class="card h-100 goal-card border-secondary shadow">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title mb-1">📊 Avg Miles Per Run</h5>
+            <p class="text-secondary small mb-0">Average distance across all logged runs</p>
+            <div class="text-center my-auto py-4">
+              <div>
+                <span class="squat-num text-danger">${avgMiles.toFixed(2)}</span>
+                <span class="fs-4 text-secondary"> mi</span>
+              </div>
+              <div class="text-secondary small mt-1">per run</div>
+            </div>
+            <div class="text-center text-secondary small mt-2">
+              ${totalRuns > 0
+                ? `Based on ${totalRuns} run${totalRuns !== 1 ? 's' : ''}`
+                : 'No runs logged yet'}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Card 7: Longest Streak ── -->
+      <div class="col">
+        <div class="card h-100 goal-card border-secondary shadow">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title mb-1">🔥 Longest Running Streak</h5>
+            <p class="text-secondary small mb-0">Most consecutive days with at least one run</p>
+            <div class="text-center my-auto py-4">
+              <div>
+                <span class="squat-num text-primary">${lsDays}</span>
+                <span class="fs-4 text-secondary"> day${lsDays !== 1 ? 's' : ''}</span>
+              </div>
+              ${lsStart && lsEnd
+                ? `<p class="mt-2 mb-0 small text-secondary"><strong class="text-light">${lsStart}</strong> – <strong class="text-light">${lsEnd}</strong></p>`
+                : '<p class="mt-2 mb-0 small text-secondary">No streak yet</p>'}
+            </div>
           </div>
         </div>
       </div>`;
