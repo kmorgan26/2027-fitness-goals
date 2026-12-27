@@ -73,6 +73,12 @@
     const hmDone = !!hm.completed;
     const hmDate = hm.dateAchieved ? fmtDate(hm.dateAchieved) : null;
 
+    /* ── Card 4: Longest Run ── */
+    const lr      = data.longestRun ?? {};
+    const lrMiles = +(lr.miles ?? 0);
+    const lrDate  = lr.date ? fmtDate(lr.date) : null;
+    const lrPct   = Math.min(+(lrMiles / 13.1 * 100).toFixed(1), 100);
+
     document.getElementById('cards').innerHTML = `
 
       <!-- ── Card 1: Squats ── -->
@@ -146,6 +152,30 @@
                 ? `<p class="mt-3 mb-0 small text-secondary">Achieved on <strong class="text-light">${hmDate}</strong></p>`
                 : ''}
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Card 4: Longest Run ── -->
+      <div class="col">
+        <div class="card h-100 goal-card border-secondary shadow">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title mb-1">📏 Longest Single Run</h5>
+            <p class="text-secondary small mb-0">Longest distance covered in a single run</p>
+            <div class="text-center my-auto py-4">
+              <div>
+                <span class="squat-num text-warning">${lrMiles.toFixed(2)}</span>
+                <span class="fs-4 text-secondary"> mi</span>
+              </div>
+              ${lrDate
+                ? `<p class="mt-2 mb-0 small text-secondary">Set on <strong class="text-light">${lrDate}</strong></p>`
+                : '<p class="mt-2 mb-0 small text-secondary">No runs logged yet</p>'}
+            </div>
+            <div class="progress mt-2" style="height:8px" role="progressbar"
+                 aria-valuenow="${lrMiles}" aria-valuemin="0" aria-valuemax="13.1">
+              <div class="progress-bar bg-warning" style="width:${lrPct}%"></div>
+            </div>
+            <div class="text-center text-secondary small mt-2">${lrPct}% of half-marathon distance</div>
           </div>
         </div>
       </div>`;

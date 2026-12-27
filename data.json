@@ -8,5 +8,9 @@
   "halfMarathon": {
     "completed": false,
     "dateAchieved": null
+  },
+  "longestRun": {
+    "miles": 0,
+    "date": null
   }
 }
