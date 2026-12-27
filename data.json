@@ -1,0 +1,12 @@
+{
+  "squats": {
+    "daysCompleted": 0
+  },
+  "running": {
+    "milesCompleted": 0.0
+  },
+  "halfMarathon": {
+    "completed": false,
+    "dateAchieved": null
+  }
+}
