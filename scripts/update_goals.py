@@ -24,7 +24,7 @@ METERS_PER_MILE  = 1609.344
 HALF_MARATHON_MI = 13.1
 
 # Unix timestamp for 2027-01-01 00:00:00 UTC
-START_OF_2027 = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
+START_OF_2027 = int(datetime(2027, 1, 1, tzinfo=timezone.utc).timestamp())
 
 # data.json lives one level up from this script (repo root)
 DATA_JSON = Path(__file__).resolve().parent.parent / "data.json"
