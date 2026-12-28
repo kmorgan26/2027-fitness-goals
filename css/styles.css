@@ -1,0 +1,74 @@
+body {
+  background: radial-gradient(circle at 50% 0%, rgba(25, 135, 84, 0.10) 0%, rgba(13, 17, 23, 0) 45%),
+              var(--bs-body-bg);
+  min-height: 100vh;
+}
+
+.bento-card {
+  background-color: var(--bs-tertiary-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top-width: 4px;
+  border-radius: 1rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bento-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.35) !important;
+}
+
+.stat-tile {
+  background-color: var(--bs-tertiary-bg);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0.85rem;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.stat-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.icon-badge {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.kpi-hero {
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.kpi-mid {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-stat {
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-divider {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hm-glow {
+  box-shadow: 0 0 0 1px rgba(25, 135, 84, 0.4), 0 0 24px rgba(25, 135, 84, 0.15);
+}
