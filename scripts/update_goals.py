@@ -156,6 +156,11 @@ def process_activities(activities: list) -> dict:
 
 
 def main() -> None:
+    now_utc = datetime.now(timezone.utc)
+    if now_utc.timestamp() < START_OF_2027:
+        print(f"2027 has not started yet (current UTC date: {now_utc.date()}). Skipping Strava sync.")
+        return
+
     client_id     = _get_env("STRAVA_CLIENT_ID")
     client_secret = _get_env("STRAVA_CLIENT_SECRET")
     refresh_token = _get_env("STRAVA_REFRESH_TOKEN")
