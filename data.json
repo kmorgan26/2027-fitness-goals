@@ -3,18 +3,18 @@
     "daysCompleted": 0
   },
   "running": {
-    "milesCompleted": 0
+    "milesCompleted": 0.0
   },
   "halfMarathon": {
     "completed": false,
     "dateAchieved": null
   },
   "longestRun": {
-    "miles": 0,
+    "miles": 0.0,
     "date": null
   },
   "totalRuns": 0,
-  "avgMilesPerRun": 0,
+  "avgMilesPerRun": 0.0,
   "longestStreak": {
     "days": 0,
     "startDate": null,
